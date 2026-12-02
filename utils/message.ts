@@ -94,13 +94,18 @@ export function createMessageCollector(options: CreateMessageCollectorOptions): 
     const urls = options.notificationUrls ? toArray(options.notificationUrls) : []
 
     if (urls.length > 0) {
-      const notifier = createNotifier(urls)
+      let notifier: ReturnType<typeof createNotifier> | undefined
       try {
+        notifier = createNotifier(urls)
         await notifier.send({ title, body: content })
       }
       catch (sendError) {
-        // Don't let notification failures crash the attendance task
-        console.error('[notify] send failed:', sendError)
+        if (notifier) {
+          console.error('[notify] send failed:', sendError)
+        }
+        else {
+          console.error('[notify] invalid notification configuration; check SKLAND_NOTIFICATION_URLS')
+        }
         hasError = true
       }
     }
